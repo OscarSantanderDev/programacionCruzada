@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Interfaz web premium para la gestión y generación automatizada de reportes de parrillas cruzadas de grabación.">
+    <title>Generador de Parrilla Cruzada | Dashboard</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <!-- Main Style Sheet -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Main Header -->
+        <header class="app-header">
+            <div class="header-logo">
+                <div class="logo-orb"></div>
+                <h1>Generador de Parrilla Cruzada</h1>
+            </div>
+            <div class="header-status">
+                <span class="status-dot online" id="status-indicator"></span>
+                <span class="status-text" id="status-lbl">Listo</span>
+            </div>
+        </header>
+
+        <!-- Main Grid Layout -->
+        <main class="app-grid">
+            <!-- Left Panel: Configurations -->
+            <section class="panel panel-sidebar">
+                <div class="panel-header">
+                    <svg class="panel-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+                        <circle cx="12" cy="12" r="4"/>
+                    </svg>
+                    <h2>Monitoreo de Carpetas</h2>
+                </div>
+                <div class="panel-body">
+                    <p class="panel-desc">Directorios actualmente configurados en el sistema:</p>
+                    <ul class="directory-list" id="monitored-dirs">
+                        <li class="loading-placeholder">Cargando configuración...</li>
+                    </ul>
+                    
+                    <div class="dest-container">
+                        <h3>Carpeta de Destino:</h3>
+                        <div class="dest-badge" id="destination-dir">Cargando...</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Right Panel: Operations -->
+            <section class="panel panel-main">
+                <!-- Control Buttons -->
+                <div class="control-actions">
+                    <button class="btn btn-secondary" id="btn-list">
+                        <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                        </svg>
+                        <span>Listar Archivos</span>
+                    </button>
+                    
+                    <button class="btn btn-secondary" id="btn-upload-trigger">
+                        <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
+                        </svg>
+                        <span>Cargar Manualmente</span>
+                    </button>
+                    <!-- Hidden file inputs -->
+                    <input type="file" id="file-uploader" accept=".xlsx,.xls,.csv" multiple style="display: none;">
+
+                    <button class="btn btn-primary" id="btn-generate" disabled>
+                        <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                            <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M6.34 17.66l2.83-2.83M17.66 6.34l-2.83 2.83"/>
+                        </svg>
+                        <span>Generar Parrilla Cruzada</span>
+                    </button>
+                </div>
+
+                <!-- Files Table -->
+                <div class="table-container">
+                    <div class="table-header">
+                        <h3>Archivos en Memoria para Procesar</h3>
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <span class="file-count-badge" id="file-count">0 archivos</span>
+                            <button class="console-clear" id="btn-clear-list" style="margin-left: 0; color: var(--accent-secondary);" disabled>Limpiar Lista</button>
+                        </div>
+                    </div>
+                    <div class="scroll-wrapper">
+                        <table class="files-table" id="files-table">
+                            <thead>
+                                <tr>
+                                    <th>Archivo</th>
+                                    <th>Origen / Carpeta</th>
+                                    <th>Tamaño</th>
+                                    <th>Última Modificación</th>
+                                    <th>Acción</th>
+                                </tr>
+                            </thead>
+                            <tbody id="files-list-body">
+                                <tr class="empty-state">
+                                    <td colspan="5">
+                                        <div class="empty-state-content">
+                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                                <path d="M9 13h6m-3-3v6m-9 1V4a2 2 0 012-2h6l2 2h7a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2z"/>
+                                            </svg>
+                                            <p>No hay archivos listados. Haz clic en <strong>Listar Archivos</strong> o <strong>Cargar Manualmente</strong> para comenzar.</p>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Console Logs -->
+                <div class="console-container">
+                    <div class="console-header">
+                        <div class="console-controls">
+                            <span class="console-dot red"></span>
+                            <span class="console-dot yellow"></span>
+                            <span class="console-dot green"></span>
+                        </div>
+                        <span class="console-title">Consola de Diagnóstico</span>
+                        <button class="console-clear" id="btn-clear-console">Limpiar</button>
+                    </div>
+                    <div class="console-body" id="console-logs">
+                        <div class="log-line system">=== Consola de diagnóstico lista. Monitoreo inactivo ===</div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- Main JavaScript Logic -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
