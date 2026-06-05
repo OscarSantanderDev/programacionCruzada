@@ -61,9 +61,10 @@ def get_config():
 def listar_archivos():
     config = load_config()
     directories = config.get("DIRECTORIES_TO_MONITOR", [])
-    max_archivos = 10  # Por defecto 1 como en gui_pgm_cruzada.py
+    max_archivos = 1  # Por defecto 1 como en gui_pgm_cruzada.py
     
     archivos_recientes = []
+    files_to_process = []
     
     for directory in directories:
         dir_path = Path(directory)
@@ -74,11 +75,29 @@ def listar_archivos():
         try:
             # Encontrar archivos válidos
             files = [f for f in dir_path.iterdir() if f.is_file() and f.suffix.lower() in ['.csv', '.xls', '.xlsx']]
+
+            if not files:
+                continue
+
             # Ordenar por fecha de modificación descendente
             files_sorted = sorted(files, key=lambda x: x.stat().st_mtime, reverse=True)
+
+            if 'ViX' in directory or 'TUDN' in directory:
+                files_to_process = files_sorted[:max_archivos]
+            else:
+                #Ordenar por fecha de modificación descendente y tomar solo la fecha (sin hora) para cada archivo
+                max_date = max(datetime.fromtimestamp(f.stat().st_mtime).date() for f in files)
+
+                for f in files:
+                    fecha_archivo = datetime.fromtimestamp(f.stat().st_mtime).date()
+                    if fecha_archivo == max_date:
+                        files_to_process.append(f)
+            
+            # print(f"Archivos encontrados en {directory}: {[f.name for f in files_to_process]}")
             
             # Tomar el más reciente
-            for f in files_sorted[:max_archivos]:
+            # for f in files_sorted[:max_archivos]:
+            for f in files_to_process:
                 stat_info = f.stat()
                 archivos_recientes.append({
                     "name": f.name,
@@ -163,27 +182,27 @@ def generar_reporte():
             print(f"[{datetime.now().strftime('%H:%M:%S')}] Reporte generado con éxito en: {ruta_destino}")
             
             # Mover archivos procesados a carpeta Historico
-            print(f"[{datetime.now().strftime('%H:%M:%S')}] Moviendo archivos procesados a carpeta 'Historico'...")
-            import shutil
-            for fp in file_paths:
-                if fp.exists():
-                    try:
-                        dest_dir = fp.parent / "Historico"
-                        dest_dir.mkdir(exist_ok=True)
-                        dest_file = dest_dir / fp.name
+            # print(f"[{datetime.now().strftime('%H:%M:%S')}] Moviendo archivos procesados a carpeta 'Historico'...")
+            # import shutil
+            # for fp in file_paths:
+            #     if fp.exists():
+            #         try:
+            #             dest_dir = fp.parent / "Historico"
+            #             dest_dir.mkdir(exist_ok=True)
+            #             dest_file = dest_dir / fp.name
                         
-                        # Si el archivo destino ya existe, agregamos un sufijo de tiempo para no sobreescribir
-                        if dest_file.exists():
-                            base, ext = os.path.splitext(fp.name)
-                            timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-                            dest_file = dest_dir / f"{base}_{timestamp}{ext}"
+            #             # Si el archivo destino ya existe, agregamos un sufijo de tiempo para no sobreescribir
+            #             if dest_file.exists():
+            #                 base, ext = os.path.splitext(fp.name)
+            #                 timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+            #                 dest_file = dest_dir / f"{base}_{timestamp}{ext}"
                             
-                        shutil.move(str(fp), str(dest_file))
-                        print(f" → [Mover] '{fp.name}' movido con éxito a '{dest_dir.name}/{dest_file.name}'")
-                    except Exception as ex:
-                        print(f" → [Mover ERROR] No se pudo mover '{fp.name}': {ex}")
-                else:
-                    print(f" → [Mover AVISO] El archivo '{fp.name}' ya no existe en la ruta original o ya fue movido.")
+            #             shutil.move(str(fp), str(dest_file))
+            #             print(f" → [Mover] '{fp.name}' movido con éxito a '{dest_dir.name}/{dest_file.name}'")
+            #         except Exception as ex:
+            #             print(f" → [Mover ERROR] No se pudo mover '{fp.name}': {ex}")
+            #     else:
+            #         print(f" → [Mover AVISO] El archivo '{fp.name}' ya no existe en la ruta original o ya fue movido.")
             
         success = True
     except Exception as e:

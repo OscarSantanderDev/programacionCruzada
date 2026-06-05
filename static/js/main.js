@@ -18,8 +18,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const consoleLogs = document.getElementById('console-logs');
     const btnClearConsole = document.getElementById('btn-clear-console');
     const btnClearList = document.getElementById('btn-clear-list');
+    const btnThemeToggle = document.getElementById('btn-theme-toggle');
+    const themeTogglePath = document.getElementById('theme-toggle-path');
 
     // Init App
+    initTheme();
     loadConfiguration();
 
     // Event Listeners
@@ -29,6 +32,9 @@ document.addEventListener('DOMContentLoaded', () => {
     btnGenerate.addEventListener('click', generateCrossGrid);
     btnClearConsole.addEventListener('click', clearConsole);
     btnClearList.addEventListener('click', clearFilesList);
+    if (btnThemeToggle) {
+        btnThemeToggle.addEventListener('click', toggleTheme);
+    }
 
     // Load folders configuration from backend
     async function loadConfiguration() {
@@ -362,5 +368,41 @@ document.addEventListener('DOMContentLoaded', () => {
                 toast.remove();
             }, 300);
         }, 3500);
+    }
+
+    function initTheme() {
+        try {
+            const storedTheme = localStorage.getItem('dashboard-theme');
+            const theme = storedTheme === 'light' ? 'light' : 'dark';
+            applyTheme(theme);
+        } catch (e) {
+            console.error('Error initializing theme:', e);
+        }
+    }
+
+    function toggleTheme() {
+        try {
+            const currentTheme = document.body.classList.contains('light-theme') ? 'light' : 'dark';
+            const nextTheme = currentTheme === 'light' ? 'dark' : 'light';
+            applyTheme(nextTheme);
+            showToast(`Modo ${nextTheme === 'light' ? 'Claro' : 'Obscuro'} activado`, 'info');
+        } catch (e) {
+            console.error('Error toggling theme:', e);
+        }
+    }
+
+    function applyTheme(theme) {
+        if (theme === 'light') {
+            document.body.classList.add('light-theme');
+            if (themeTogglePath) {
+                themeTogglePath.setAttribute('d', 'M12 4.5V2m0 20v-2.5M4.5 12H2m20 0h-2.5M7.07 7.07L5.65 5.65m12.72 12.72l-1.42-1.42M16.5 12a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0z');
+            }
+        } else {
+            document.body.classList.remove('light-theme');
+            if (themeTogglePath) {
+                themeTogglePath.setAttribute('d', 'M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z');
+            }
+        }
+        localStorage.setItem('dashboard-theme', theme);
     }
 });

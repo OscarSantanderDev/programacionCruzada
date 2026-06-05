@@ -50,6 +50,47 @@ body {
     overflow-x: hidden;
 }
 
+body.light-theme {
+    background-color: #f5f7fb;
+    color: #111827;
+}
+
+body.light-theme .app-header,
+body.light-theme .panel,
+body.light-theme .table-container,
+body.light-theme .console-container {
+    background: rgba(255, 255, 255, 0.92);
+    border-color: rgba(15, 23, 42, 0.08);
+    box-shadow: 0 20px 50px rgba(15, 23, 42, 0.08);
+}
+
+body.light-theme .header-status {
+    background: rgba(15, 23, 42, 0.05);
+}
+
+body.light-theme .panel-desc,
+body.light-theme .status-text,
+body.light-theme .directory-list li,
+body.light-theme .dest-badge,
+body.light-theme .files-table th,
+body.light-theme .files-table td,
+body.light-theme .console-title,
+body.light-theme .console-body,
+body.light-theme .console-clear,
+body.light-theme .file-count-badge {
+    color: #475569;
+}
+
+body.light-theme .btn-secondary {
+    color: #111827;
+    border-color: rgba(15, 23, 42, 0.12);
+    background: rgba(255, 255, 255, 0.65);
+}
+
+body.light-theme .btn-secondary:hover {
+    background: rgba(255, 255, 255, 0.85);
+}
+
 /* App Container */
 .app-container {
     width: 100%;
@@ -273,6 +314,29 @@ body {
 .btn-icon {
     width: 18px;
     height: 18px;
+}
+
+.btn-theme-toggle {
+    width: 40px;
+    height: 40px;
+    padding: 6px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(244, 172, 183, 0.1);
+    border: 1px solid var(--accent-primary) !important;
+    color: var(--accent-primary) !important;
+}
+
+.btn-theme-toggle:hover {
+    background: rgba(244, 172, 183, 0.2) !important;
+}
+
+.btn-theme-toggle .btn-icon {
+    width: 20px;
+    height: 20px;
+    stroke: var(--accent-primary);
 }
 
 .btn-secondary {

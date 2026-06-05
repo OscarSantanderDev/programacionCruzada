@@ -447,8 +447,17 @@ def generar_excel_por_fechas(df_final, ruta_salida):
         fmt_hora_blanco = workbook.add_format({'bg_color': '#FFFFFF', 'align': 'center', 'border': 1})
 
         for fecha, grupo_fecha in df_final.groupby('Fecha'):
-            nombre_dia = translate_day(fecha.strftime('%A'))
-            nombre_hoja = f"{nombre_dia} {fecha.day}"
+            # nombre_dia = translate_day(fecha.strftime('%A'))
+            # nombre_hoja = f"{nombre_dia} {fecha.day}"
+
+            # Obtenemos las traducciones y las ponemos en Mayúsculas y 3 letras
+            mes_abr = fecha.strftime('%b').upper()[:3]
+            # Usamos tu función translate_day para obtener el nombre en español antes de recortar
+            dia_nombre_es = translate_day(fecha.strftime('%A')).upper()[:3]
+            dia_num = fecha.strftime('%d')
+
+            # Unimos todo con el formato MAY-LUN-01
+            nombre_hoja = f"{mes_abr}-{dia_nombre_es}-{dia_num}"
             
             # 1. Crear el dataframe de trabajo en memoria
             hoja_df = pd.DataFrame({'Horario': horarios_maestros})
@@ -599,7 +608,7 @@ def ejecutar_pipeline():
 
 def generar_parrilla_cruzada(archivos: dict, ruta_salida: str):
     
-    palabras_clave = ["LIGA MX", "LA LIGA", "BOX TELEVISA", "F1", "F1 GRAN PREMIO", "PARTIDO AMISTOSO"]    
+    palabras_clave = ["LIGA MX", "LA LIGA", "BOX TELEVISA", "F1", "F1 GRAN PREMIO", "PARTIDO AMISTOSO", "COPA MUNDIAL", "FIFA", 'FUTBOL', 'LA JUGADA']    
     archivos_abierta = ('Canal 5', 'Las estrellas', 'NU9VE', 'N+ FORO')
 
     all_data = []
